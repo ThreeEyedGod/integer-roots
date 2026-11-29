@@ -53,7 +53,7 @@ import GHC.Num.Integer (Integer(..), integerLog2#, integerShiftR#, integerShiftL
 -- \*********** BEGIN NEW IMPORTS
 
 import qualified Data.Vector.Unboxed as VU
-import GHC.Exts (Double (..), Double#, Int (..), Int64#, Int8#, Word (..), Word#, Word64#, and#, eqWord64#, fmaddDouble#, geWord#, int2Word#, int64ToWord64#, isTrue#, ltInt64#, ltInt8#, plusInt64#, plusInt8#, shiftL#, sqrtDouble#, subInt64#, subWord64#, timesInt64#, timesWord64#, uncheckedShiftRL#, word2Int#, word64ToInt64#, word64ToWord#, wordToWord64#, (+#), (+##), (-#), (/##), (>#))
+import GHC.Exts (Double (..), Double#, Int (..), Int64#, Int8#, Word (..), Word#, Word64#, and#, eqWord64#, fmaddDouble#, geWord#, int2Word#, int64ToWord64#, isTrue#, ltInt64#, ltInt8#, plusInt64#, plusInt8#, shiftL#, sqrtDouble#, subInt64#, subWord64#, timesInt64#, timesWord64#, uncheckedShiftRL#, word2Int#, word64ToInt64#, word64ToWord#, wordToWord64#, (+#), (+##), (-#), (/##), (>#), (>=#))
 import GHC.Float.RealFracMethods (floorDoubleInt)
 import GHC.Natural (Natural (..), naturalToInteger)
 import GHC.Num.BigNat (BigNat#, bigNatAdd, bigNatFromWord#, bigNatFromWord64#, bigNatIndex#, bigNatShiftL#, bigNatSubUnsafe)
@@ -105,7 +105,14 @@ attrBN# !bn# = let !szT# = bigNatSizeInBase4294967296# bn# in let !szi# = let !(
 {-# INLINE attrBN# #-} 
 
 mkInitItrVector :: BigNat# -> Bool -> Int# -> (Itr, VU.Vector Word)
-mkInitItrVector !bn# evnLen !sz# = let msbWrd = bigNatIndex# bn# (sz# -# 1#) in (tfi evnLen msbWrd, VU.tail (bigNatToUnboxedVector_ bn# sz#)) `using` parTuple2 rpar rseq
+mkInitItrVector !bn# evnLen !sz#
+  = let
+      msbWrd = bigNatIndex# bn# (sz# -# 1#) -- keep it lazy
+      result = (tfi evnLen msbWrd, VU.tail (bigNatToUnboxedVector_ bn# sz#)) -- keep it lazy 
+    in
+      if isTrue# (sz# >=# 10#) -- heuristically this is a good threshold for parallelization, as the overhead of parallelization is not worth it for small sizes
+        then result `using` parTuple2 rpar rseq
+        else result
 {-# INLINE mkInitItrVector #-}
 
 {-# INLINE tfi #-}
