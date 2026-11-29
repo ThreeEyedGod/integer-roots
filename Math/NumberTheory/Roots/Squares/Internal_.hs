@@ -111,7 +111,7 @@ mkInitItrVector !bn# evnLen !sz#
       result = (tfi evnLen msbWrd, VU.tail (bigNatToUnboxedVector_ bn# sz#)) -- keep it lazy 
     in
       if isTrue# (sz# >=# 10#) -- heuristically this is a good threshold for parallelization, as the overhead of parallelization is not worth it for small sizes
-        then result `using` parTuple2 rpar rseq
+        then result `using` parTuple2 rseq rpar
         else result
 {-# INLINE mkInitItrVector #-}
 
