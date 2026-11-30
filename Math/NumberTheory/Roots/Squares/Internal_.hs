@@ -20,7 +20,6 @@
 -- {-# LANGUAGE Strict #-}
 {-# OPTIONS_GHC -Wno-overlapping-patterns #-}
 -- {-# OPTIONS -ddump-simpl -ddump-to-file -dsuppress-all  #-}
-
 -- {-# OPTIONS -ddump-simpl -ddump-to-file -dsuppress-all  #-}
 -- -ddump-stg-final -dverbose-core2core -dsuppress-all -ddump-prep -dsuppress-idinfo -ddump-stg
 
@@ -46,7 +45,7 @@ import GHC.Integer.Logarithms (integerLog2#)
 #define bigNatSize sizeofBigNat
 #else
 import GHC.Exts (uncheckedShiftRL#, word2Int#, minusWord#, timesWord#)
-import GHC.Num.BigNat (bigNatSize#)
+import GHC.Num.BigNat (bigNatSize#, bigNatEncodeDouble#)
 import GHC.Num.Integer (Integer(..), integerLog2#, integerShiftR#, integerShiftL#)
 #endif
 
@@ -56,7 +55,7 @@ import qualified Data.Vector.Unboxed as VU
 import GHC.Exts (Double (..), Double#, Int (..), Int64#, Int8#, Word (..), Word#, Word64#, and#, eqWord64#, fmaddDouble#, geWord#, int2Word#, int64ToWord64#, isTrue#, ltInt64#, ltInt8#, plusInt64#, plusInt8#, shiftL#, sqrtDouble#, subInt64#, subWord64#, timesInt64#, timesWord64#, uncheckedShiftRL#, word2Int#, word64ToInt64#, word64ToWord#, wordToWord64#, (+#), (+##), (-#), (/##), (>#), (>=#))
 import GHC.Float.RealFracMethods (floorDoubleInt)
 import GHC.Natural (Natural (..), naturalToInteger)
-import GHC.Num.BigNat (BigNat#, bigNatAdd, bigNatFromWord#, bigNatFromWord64#, bigNatIndex#, bigNatShiftL#, bigNatSubUnsafe)
+import GHC.Num.BigNat (BigNat#, bigNatAdd, bigNatAddWord#, bigNatFromWord#, bigNatFromWord64#, bigNatIndex#, bigNatLog2#, bigNatMulWord#, bigNatShiftL#, bigNatSub, bigNatSubUnsafe)
 import Math.NumberTheory.Utils.ArthMtic_
 import Math.NumberTheory.Utils.FloatingX_
 import GHC.Num.Natural (naturalShiftR, naturalShiftL, naturalQuotRem, naturalLog2)
@@ -108,8 +107,8 @@ mkInitItrVector :: BigNat# -> Bool -> Int# -> (Itr, VU.Vector Word)
 mkInitItrVector !bn# evnLen !sz#
   = let
       msbWrd = bigNatIndex# bn# (sz# -# 1#) -- keep it lazy
-      result = (tfi evnLen msbWrd, VU.tail (bigNatToUnboxedVector_ bn# sz#)) -- keep it lazy 
-    in
+      result = (tfi evnLen msbWrd, VU.tail (bigNatToWordVec_ msbWrd bn# sz#)) -- keep it lazy 
+    in 
       if isTrue# (sz# >=# 10#) -- heuristically this is a good threshold for parallelization, as the overhead of parallelization is not worth it for small sizes
         then result `using` parTuple2 rseq rpar
         else result
@@ -165,7 +164,7 @@ go :: Itr -> Word -> Itr
 go itrGo wBEx@(W# w#) =
   let !tA_ =
         let !(# i1w32#, i2w32# #) = (# w# `uncheckedShiftRL#` 32#, w# `and#` 0xffffffff## #) -- max of either of them is 2^32-1
-          in let !x1 = i1w32# `shiftL#` 32# in (tA `bigNatShiftL#` 64##) `bigNatAdd'` bigNatFromWord# x1 `bigNatAddWord'#` i2w32# -- unparallized version of the below, which is about the same speed as the parallel version, but the parallel version is more scalable and faster for larger inputs
+          in let !x1 = i1w32# `shiftL#` 32# in (tA `bigNatShiftL#` 64##) `bigNatAdd` bigNatFromWord# x1 `bigNatAddWord#` i2w32# -- unparallized version of the below, which is about the same speed as the parallel version, but the parallel version is more scalable and faster for larger inputs
       !tCFx# = scaleByPower2# 32#Int64 t# -- sqrtF previous digits being scaled right here
       -- let !(BN# tAb#, BN# tAa#, tCFx_#) = (spl w#, mul2To64 tA, scaleByPower2# 32#Int64 t#) `using` parTuple3 rpar rseq rseq -- //FIXME not any faster boxing inside called functions
       --     !(# tA_, tCFx# #) = (# tAa# `bigNatAdd` tAb#, tCFx_# #)
@@ -189,7 +188,7 @@ go itrGo wBEx@(W# w#) =
 --   let !i1 = w_# `uncheckedShiftRL#` 32# -- max of either of them is 2^32-1
 --       !i2 = w_# `and#` 0xffffffff## -- max of either of them is 2^32-1
 --       !x1 = i1 `shiftL#` 32#
---       !r = bigNatFromWord# x1 `bigNatAddWord'#` i2
+--       !r = bigNatFromWord# x1 `bigNatAddWord#` i2
 --    in BN# r
 -- {-# INLINEABLE spl #-}
 -- mul2To64 :: BigNat# -> BigNat
@@ -199,20 +198,20 @@ go itrGo wBEx@(W# w#) =
     rmdrDgt :: BigNat# -> (# Word64#, FloatingX# #) -> BigNat# -> (# BigNat#, BigNat#, Word64#, FloatingX# #)
     rmdrDgt !ycScaledbn# (# yTilde#, yTildeFx# #) ta# =
       let !sbtnd# = subtrahend# ycScaledbn# yTilde#
-          !ytrdr = case ta# `bigNatSub'` sbtnd# of
-            (# | res# #) -> (# ycScaledbn# `bigNatAddWord'#` word64ToWord# yTilde#, res#, yTilde#, yTildeFx# #)
+          !ytrdr = case ta# `bigNatSub` sbtnd# of
+            (# | res# #) -> (# ycScaledbn# `bigNatAddWord#` word64ToWord# yTilde#, res#, yTilde#, yTildeFx# #)
             _ ->
               -- bigNat thankfully returns a zero if they are equal and it would go into above branch
-              let !res# = sbtnd# `bigNatSubUnsafe'` ta# -- since we know resTrial < 0 and this is safe
+              let !res# = sbtnd# `bigNatSubUnsafe` ta# -- since we know resTrial < 0 and this is safe
                 in let !adjyt = yTilde# `subWord64#` 1#Word64
-                       !adjacc = ycScaledbn# `bigNatAddWord'#` word64ToWord# adjyt
-                       !adjres = (adjacc `bigNatMulWord'#` 2## `bigNatAddWord'#` 1##) `bigNatSubUnsafe'` res#
+                       !adjacc = ycScaledbn# `bigNatAddWord#` word64ToWord# adjyt
+                       !adjres = (adjacc `bigNatMulWord#` 2## `bigNatAddWord#` 1##) `bigNatSubUnsafe` res#
                     in (# adjacc, adjres, adjyt, unsafeword64ToFloatingX## adjyt #) -- aligned fx# value to updated yTilde#
         in ytrdr
     {-# INLINE rmdrDgt #-}
 
     subtrahend# :: BigNat# -> Word64# -> BigNat#
-    subtrahend# !yScaled# !yTilde# = let !wyTilde# = word64ToWord# yTilde# in ((yScaled# `bigNatAdd` yScaled#) `bigNatAddWord'#` wyTilde#) `bigNatMulWord'#` wyTilde#
+    subtrahend# !yScaled# !yTilde# = let !wyTilde# = word64ToWord# yTilde# in ((yScaled# `bigNatAdd` yScaled#) `bigNatAddWord#` wyTilde#) `bigNatMulWord#` wyTilde#
     {-# INLINE subtrahend# #-}
 
 
@@ -223,9 +222,9 @@ tniPNat !itr wBExsRest = NB (yaccbn (VU.foldl' go itr wBExsRest))
 nxtDgtNatW64## :: BigNat# -> FloatingX# -> (# Word64#, FloatingX# #)
 nxtDgtNatW64## !bn# !tcfx#
   | isTrue# (ln# `geWord#` threshW##) = computFxW64# (preComputFx## bn# ln# tcfx#) -- note the gtWord
-  | otherwise = (# nxtDgtDoubleFxW64## (bigNatEncodeDouble'# bn# 0#) tcfx#, zeroFx# #) -- only ~8 cases land here in tests
+  | otherwise = (# nxtDgtDoubleFxW64## (bigNatEncodeDouble# bn# 0#) tcfx#, zeroFx# #) -- only ~8 cases land here in tests
   where
-    !ln# = bigNatLog2'# bn#
+    !ln# = bigNatLog2# bn#
     !(W# threshW##) = threshWMaxDouble -- if finiteBitSize (0 :: Word) == 64 then 8# else 14#
 {-# INLINE nxtDgtNatW64## #-}
 

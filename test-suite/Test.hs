@@ -8,11 +8,13 @@ import Test.Tasty.Runners (parseOptions, tryIngredients)
 import Test.Tasty.SmallCheck
 
 import qualified Math.NumberTheory.Roots.CubesTests as Cubes
+import qualified Math.NumberTheory.Roots.CubesTests_ as Cubes_
 import qualified Math.NumberTheory.Roots.FourthTests as Fourth
+import qualified Math.NumberTheory.Roots.FourthTests_ as Fourth_
 import qualified Math.NumberTheory.Roots.GeneralTests as General
 import qualified Math.NumberTheory.Roots.SquaresTests as Squares
-import qualified Math.NumberTheory.Roots.GeneralTests as General_
-import qualified Math.NumberTheory.Roots.SquaresTests as Squares_
+import qualified Math.NumberTheory.Roots.GeneralTests_ as General_
+import qualified Math.NumberTheory.Roots.SquaresTests_ as Squares_
 
 main :: IO ()
 main = do
@@ -57,8 +59,8 @@ tests_ = testGroup "Root Tests"
   [ 
   testGroup "All_"
     [ Squares_.testSuite
-    , Cubes.testSuite
-    , Fourth.testSuite
+    , Cubes_.testSuite
+    , Fourth_.testSuite
     , General_.testSuite
     ]
   ]

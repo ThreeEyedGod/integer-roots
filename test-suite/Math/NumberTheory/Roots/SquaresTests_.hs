@@ -20,7 +20,7 @@ import Numeric.Natural (Natural)
 import Test.Tasty
 import Test.Tasty.HUnit
 
-import Math.NumberTheory.Roots
+import Math.NumberTheory.Roots_
 import Math.NumberTheory.TestUtils
 
 -- | Check that 'integerSquareRoot' returns the largest integer @m@ with @m*m <= n@.

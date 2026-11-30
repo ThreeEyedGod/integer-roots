@@ -44,14 +44,6 @@ module Math.NumberTheory.Utils.ArthMtic_
     bigNatToWordList_,
     isqrtInt',
     isqrtWord,
-    bigNatAddWord'#,
-    bigNatLog2'#,
-    bigNatMulWord'#,
-    bigNatAdd',
-    bigNatShiftR'#,
-    bigNatEncodeDouble'#,
-    bigNatSub',
-    bigNatSubUnsafe',
     quot2,
     bigNatToWordVec_,
     threshWMaxDouble,
@@ -96,7 +88,7 @@ import GHC.Exts
 import GHC.Float.RealFracMethods (floorDoubleInt)
 import GHC.Int (Int64 (I64#))
 import GHC.Internal.Bignum.Backend.Native (bignat_encode_double, bignat_sub)
-import GHC.Num.BigNat (BigNat#, bigNatAdd, bigNatAddWord#, bigNatFromWord#, bigNatFromWord2#, bigNatFromWord64#, bigNatIndex, bigNatIndex#, bigNatIsOne, bigNatIsZero, bigNatLog2#, bigNatMulWord#, bigNatShiftR#, bigNatSize#, bigNatSub, bigNatZero#)
+import GHC.Num.BigNat (BigNat#, bigNatAdd, bigNatEncodeDouble#, bigNatAddWord#, bigNatFromWord#, bigNatFromWord2#, bigNatFromWord64#, bigNatIndex, bigNatIndex#, bigNatIsOne, bigNatIsZero, bigNatLog2#, bigNatMulWord#, bigNatShiftR#, bigNatSize#, bigNatSub, bigNatZero#)
 import GHC.Word (Word32 (..), Word64 (..))
 import Numeric.QuoteQuot (quoteQuot)
 import GHC.Internal.Bignum.WordArray
@@ -160,7 +152,7 @@ bigNatSizeInBase4294967296# a
 
 -- | Logarithm for a 2^32 base
 bigNatLogBaseWord4294967296# :: BigNat# -> Word#
-bigNatLogBaseWord4294967296# bn# = let !(W# w#) = quot32 (W# (bigNatLog2'# bn#)) in w# -- bigNatLog2# bn# `quotWord#` 32##
+bigNatLogBaseWord4294967296# bn# = let !(W# w#) = quot32 (W# (bigNatLog2# bn#)) in w# -- bigNatLog2# bn# `quotWord#` 32##
 {-# INLINE bigNatLogBaseWord4294967296# #-}
 
 -- | Convert a BigNat into a list of non-zero Words (most-significant first) w/size supplied
@@ -310,12 +302,12 @@ bnToFxGtWord# !bn# !lgn# =
     else case lgn# `minusWord#` 94## of -- //FIXME is shift# calc needed. workd without it.
       !rawSh# ->
         let !shift# = rawSh# `and#` not# 1##
-         in case bigNatShiftR'# bn# shift# of
+         in case bigNatShiftR# bn# shift# of
               -- l# -> case uncheckedShiftRL# l# 1# `minusWord#` 47## of
               --   h# -> let !shift# = (2## `timesWord#` h#) in case bigNatShiftR# bn# shift# of
-              !mbn# -> (# bigNatEncodeDouble'# mbn# 0#, intToInt64# (word2Int# shift#) #)
+              !mbn# -> (# bigNatEncodeDouble# mbn# 0#, intToInt64# (word2Int# shift#) #)
   where
-    !test# = bigNatEncodeDouble'# bn# 0#
+    !test# = bigNatEncodeDouble# bn# 0#
 
 checkFinite :: Double -> Bool
 checkFinite = not . isInfinite
@@ -327,84 +319,84 @@ threshWMaxDouble = let wordSize = finiteBitSize (0 :: Word) in let numW = if wor
 
 -- -----************** INLINED VERSIONS OF A FEW BIGNAT FUNCTONS ---------
 
--- | Add a bigNat and a Word#
-{-# INLINE bigNatAddWord'# #-}
-bigNatAddWord'# :: BigNat# -> Word# -> BigNat#
-bigNatAddWord'# a 0## = a
-bigNatAddWord'# (bigNatIsZero -> True) b = bigNatFromWord# b
-bigNatAddWord'# a b = bigNatAddWord# a b
+-- -- | Add a bigNat and a Word#
+-- {-# INLINE bigNatAddWord'# #-}
+-- bigNatAddWord'# :: BigNat# -> Word# -> BigNat#
+-- bigNatAddWord'# a 0## = a
+-- bigNatAddWord'# (bigNatIsZero -> True) b = bigNatFromWord# b
+-- bigNatAddWord'# a b = bigNatAddWord# a b
 
--- | Base 2 logarithm
-{-# INLINE bigNatLog2'# #-}
-bigNatLog2'# :: BigNat# -> Word#
-bigNatLog2'# (bigNatIsZero -> True) = 0##
-bigNatLog2'# a = bigNatLog2# a
+-- -- | Base 2 logarithm
+-- {-# INLINE bigNatLog2'# #-}
+-- bigNatLog2'# :: BigNat# -> Word#
+-- bigNatLog2'# (bigNatIsZero -> True) = 0##
+-- bigNatLog2'# a = bigNatLog2# a
 
--- | Multiply a BigNat by a Word#
-{-# INLINE bigNatMulWord'# #-}
-bigNatMulWord'# :: BigNat# -> Word# -> BigNat#
-bigNatMulWord'# a 0## = bigNatZero# (# #)
-bigNatMulWord'# a 1## = a
-bigNatMulWord'# (bigNatIsZero -> True) _ = bigNatZero# (# #)
-bigNatMulWord'# (bigNatIsOne -> True) w = bigNatFromWord# w
-bigNatMulWord'# a@(bigNatSize# -> 1#) w = case timesWord2# (bigNatIndex# a 0#) w of
-  (# h, l #) -> bigNatFromWord2# h l
-bigNatMulWord'# a w = bigNatMulWord# a w
+-- -- | Multiply a BigNat by a Word#
+-- {-# INLINE bigNatMulWord'# #-}
+-- bigNatMulWord'# :: BigNat# -> Word# -> BigNat#
+-- bigNatMulWord'# a 0## = bigNatZero# (# #)
+-- bigNatMulWord'# a 1## = a
+-- bigNatMulWord'# (bigNatIsZero -> True) _ = bigNatZero# (# #)
+-- bigNatMulWord'# (bigNatIsOne -> True) w = bigNatFromWord# w
+-- bigNatMulWord'# a@(bigNatSize# -> 1#) w = case timesWord2# (bigNatIndex# a 0#) w of
+--   (# h, l #) -> bigNatFromWord2# h l
+-- bigNatMulWord'# a w = bigNatMulWord# a w
 
-{-# INLINE bigNatAdd' #-}
+-- {-# INLINE bigNatAdd' #-}
 
--- | Add two bigNats
-bigNatAdd' :: BigNat# -> BigNat# -> BigNat#
-bigNatAdd' (bigNatIsZero -> True) b = b
-bigNatAdd' a (bigNatIsZero -> True) = a
-bigNatAdd' a b = bigNatAdd a b 
+-- -- | Add two bigNats
+-- bigNatAdd' :: BigNat# -> BigNat# -> BigNat#
+-- bigNatAdd' (bigNatIsZero -> True) b = b
+-- bigNatAdd' a (bigNatIsZero -> True) = a
+-- bigNatAdd' a b = bigNatAdd a b 
 
-{-# INLINE bigNatShiftR'# #-}
+-- {-# INLINE bigNatShiftR'# #-}
 
--- | Bit shift right
-bigNatShiftR'# :: BigNat# -> Word# -> BigNat#
-bigNatShiftR'# a 0## = a
-bigNatShiftR'# a@(bigNatSize# -> 0#) _ = a
-bigNatShiftR'# a n = bigNatShiftR# a n
+-- -- | Bit shift right
+-- bigNatShiftR'# :: BigNat# -> Word# -> BigNat#
+-- bigNatShiftR'# a 0## = a
+-- bigNatShiftR'# a@(bigNatSize# -> 0#) _ = a
+-- bigNatShiftR'# a n = bigNatShiftR# a n
 
-{-# INLINE bigNatSub' #-}
+-- {-# INLINE bigNatSub' #-}
 
--- | Subtract two BigNat
-bigNatSub' :: BigNat# -> BigNat# -> (# (# #) | BigNat# #)
-bigNatSub' a (bigNatIsZero -> True) = (# | a #)
-bigNatSub' a b@(\x -> isTrue# (bigNatSize# a <# bigNatSize# x) -> True) = (# (# #) | #)
-bigNatSub' a b = let x = inline bigNatSubUnsafe' a b in (# | x #) -- can be used since the previous line coves the bad case
--- bigNatSub' a b = bigNatSub a b 
+-- -- | Subtract two BigNat
+-- bigNatSub' :: BigNat# -> BigNat# -> (# (# #) | BigNat# #)
+-- bigNatSub' a (bigNatIsZero -> True) = (# | a #)
+-- bigNatSub' a b@(\x -> isTrue# (bigNatSize# a <# bigNatSize# x) -> True) = (# (# #) | #)
+-- bigNatSub' a b = let x = inline bigNatSubUnsafe' a b in (# | x #) -- can be used since the previous line coves the bad case
+-- -- bigNatSub' a b = bigNatSub a b 
 
-{-# INLINE bigNatSubUnsafe' #-}
--- | Subtract two BigNat (don't check if a >= b)
-bigNatSubUnsafe' :: BigNat# -> BigNat# -> BigNat#
-bigNatSubUnsafe' a b
-   | bigNatIsZero b = a
-   | otherwise =
-      let szA = wordArraySize# a
-      in withNewWordArrayTrimmed# szA \mwa s->
-            case inline bignat_sub mwa a b s of
-               (# s', 1# #) -> s'
-               (# s', _  #) -> case raiseUnderflow of
-                                 !_ -> s'
-                                 -- see Note [ghc-bignum exceptions] in
-                                 -- GHC.Num.Primitives
+-- {-# INLINE bigNatSubUnsafe' #-}
+-- -- | Subtract two BigNat (don't check if a >= b)
+-- bigNatSubUnsafe' :: BigNat# -> BigNat# -> BigNat#
+-- bigNatSubUnsafe' a b
+--    | bigNatIsZero b = a
+--    | otherwise =
+--       let szA = wordArraySize# a
+--       in withNewWordArrayTrimmed# szA \mwa s->
+--             case inline bignat_sub mwa a b s of
+--                (# s', 1# #) -> s'
+--                (# s', _  #) -> case raiseUnderflow of
+--                                  !_ -> s'
+--                                  -- see Note [ghc-bignum exceptions] in
+--                                  -- GHC.Num.Primitives
 
-{-# INLINE bigNatEncodeDouble'# #-}
+-- {-# INLINE bigNatEncodeDouble'# #-}
 
--- | Encode (# BigNat mantissa, Int# exponent #) into a Double#
-bigNatEncodeDouble'# :: BigNat# -> Int# -> Double#
-bigNatEncodeDouble'# (bigNatIsZero -> True) _ = word2Double# 0## -- FIXME: isn't it NaN on 0# exponent?
-bigNatEncodeDouble'# a e = bigNatEncodeDouble# a e
+-- -- | Encode (# BigNat mantissa, Int# exponent #) into a Double#
+-- bigNatEncodeDouble'# :: BigNat# -> Int# -> Double#
+-- bigNatEncodeDouble'# (bigNatIsZero -> True) _ = word2Double# 0## -- FIXME: isn't it NaN on 0# exponent?
+-- bigNatEncodeDouble'# a e = bigNatEncodeDouble# a e
 
-{-# INLINE bigNatEncodeDouble# #-}
+-- {-# INLINE bigNatEncodeDouble# #-}
 
--- | Encode (# BigNat mantissa, Int# exponent #) into a Double#
-bigNatEncodeDouble# :: BigNat# -> Int# -> Double#
-bigNatEncodeDouble# =
-  --  | bigNatIsZero a
-  --  = word2Double# 0## -- FIXME: isn't it NaN on 0# exponent?
+-- -- | Encode (# BigNat mantissa, Int# exponent #) into a Double#
+-- bigNatEncodeDouble# :: BigNat# -> Int# -> Double#
+-- bigNatEncodeDouble# =
+--   --  | bigNatIsZero a
+--   --  = word2Double# 0## -- FIXME: isn't it NaN on 0# exponent?
 
-  --  | True
-  inline bignat_encode_double
+--   --  | True
+--   inline bignat_encode_double
