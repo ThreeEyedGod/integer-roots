@@ -224,7 +224,7 @@ nxtDgtNatW64## !bn# !tcfx#
   | isTrue# (ln# `geWord#` threshW##) = computFxW64# (preComputFx## bn# ln# tcfx#) -- note the gtWord
   | otherwise = (# nxtDgtDoubleFxW64## (bigNatEncodeDouble'# bn# 0#) tcfx#, zeroFx# #) -- only ~8 cases land here in tests
   where
-    !ln# = bigNatLog2# bn#
+    !ln# = bigNatLog2'# bn#
     !(W# threshW##) = threshWMaxDouble -- if finiteBitSize (0 :: Word) == 64 then 8# else 14#
 {-# INLINE nxtDgtNatW64## #-}
 

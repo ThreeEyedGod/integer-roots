@@ -49,7 +49,8 @@ module Math.NumberTheory.Utils.ArthMtic_
     threshWMaxDouble,
     bigNatToUnboxedVector_,
     bigNatMulWord'#,
-    bigNatEncodeDouble'#
+    bigNatEncodeDouble'#,
+    bigNatLog2'#
   )
 where
 
@@ -90,7 +91,7 @@ import GHC.Exts
 import GHC.Float.RealFracMethods (floorDoubleInt)
 import GHC.Int (Int64 (I64#))
 import GHC.Internal.Bignum.Backend.Native (bignat_encode_double, bignat_sub)
-import GHC.Num.BigNat (BigNat#, bigNatAdd, bigNatEncodeDouble#, bigNatAddWord#, bigNatFromWord#, bigNatFromWord2#, bigNatFromWord64#, bigNatIndex, bigNatIndex#, bigNatIsOne, bigNatIsZero, bigNatLog2#, bigNatMulWord#, bigNatShiftR#, bigNatSize#, bigNatSub, bigNatZero#)
+import GHC.Num.BigNat (BigNat#, bigNatAdd, bigNatAddWord#, bigNatFromWord#, bigNatFromWord2#, bigNatFromWord64#, bigNatIndex, bigNatIndex#, bigNatIsOne, bigNatIsZero, bigNatLog2#, bigNatMulWord#, bigNatShiftR#, bigNatSize#, bigNatSub, bigNatZero#)
 import GHC.Word (Word32 (..), Word64 (..))
 import Numeric.QuoteQuot (quoteQuot)
 import GHC.Internal.Bignum.WordArray
@@ -154,7 +155,7 @@ bigNatSizeInBase4294967296# a
 
 -- | Logarithm for a 2^32 base
 bigNatLogBaseWord4294967296# :: BigNat# -> Word#
-bigNatLogBaseWord4294967296# bn# = let !(W# w#) = quot32 (W# (bigNatLog2# bn#)) in w# -- bigNatLog2# bn# `quotWord#` 32##
+bigNatLogBaseWord4294967296# bn# = let !(W# w#) = quot32 (W# (bigNatLog2'# bn#)) in w# -- bigNatLog2'# bn# `quotWord#` 32##
 {-# INLINE bigNatLogBaseWord4294967296# #-}
 
 -- | Convert a BigNat into a list of non-zero Words (most-significant first) w/size supplied
@@ -321,18 +322,18 @@ threshWMaxDouble = let wordSize = finiteBitSize (0 :: Word) in let numW = if wor
 
 -- -----************** INLINED VERSIONS OF A FEW BIGNAT FUNCTONS ---------
 
--- -- | Add a bigNat and a Word#
--- {-# INLINE bigNatAddWord'# #-}
--- bigNatAddWord'# :: BigNat# -> Word# -> BigNat#
--- bigNatAddWord'# a 0## = a
--- bigNatAddWord'# (bigNatIsZero -> True) b = bigNatFromWord# b
--- bigNatAddWord'# a b = bigNatAddWord# a b
+-- | Add a bigNat and a Word#
+{-# INLINE bigNatAddWord'# #-}
+bigNatAddWord'# :: BigNat# -> Word# -> BigNat#
+bigNatAddWord'# a 0## = a
+bigNatAddWord'# (bigNatIsZero -> True) b = bigNatFromWord# b
+bigNatAddWord'# a b = bigNatAddWord# a b
 
--- -- | Base 2 logarithm
--- {-# INLINE bigNatLog2'# #-}
--- bigNatLog2'# :: BigNat# -> Word#
--- bigNatLog2'# (bigNatIsZero -> True) = 0##
--- bigNatLog2'# a = bigNatLog2# a
+-- | Base 2 logarithm
+{-# INLINE bigNatLog2'# #-}
+bigNatLog2'# :: BigNat# -> Word#
+bigNatLog2'# (bigNatIsZero -> True) = 0##
+bigNatLog2'# a = bigNatLog2# a
 
 -- | Multiply a BigNat by a Word#
 {-# INLINE bigNatMulWord'# #-}
@@ -392,13 +393,13 @@ bigNatEncodeDouble'# :: BigNat# -> Int# -> Double#
 bigNatEncodeDouble'# (bigNatIsZero -> True) _ = word2Double# 0## -- FIXME: isn't it NaN on 0# exponent?
 bigNatEncodeDouble'# a e = bigNatEncodeDouble# a e
 
--- {-# INLINE bigNatEncodeDouble# #-}
+{-# INLINE bigNatEncodeDouble# #-}
 
--- -- | Encode (# BigNat mantissa, Int# exponent #) into a Double#
--- bigNatEncodeDouble# :: BigNat# -> Int# -> Double#
--- bigNatEncodeDouble# =
---   --  | bigNatIsZero a
---   --  = word2Double# 0## -- FIXME: isn't it NaN on 0# exponent?
+-- | Encode (# BigNat mantissa, Int# exponent #) into a Double#
+bigNatEncodeDouble# :: BigNat# -> Int# -> Double#
+bigNatEncodeDouble# =
+  --  | bigNatIsZero a
+  --  = word2Double# 0## -- FIXME: isn't it NaN on 0# exponent?
 
---   --  | True
---   inline bignat_encode_double
+  --  | True
+  inline bignat_encode_double
