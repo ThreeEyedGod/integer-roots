@@ -49,8 +49,7 @@ module Math.NumberTheory.Utils.ArthMtic_
     threshWMaxDouble,
     bigNatToUnboxedVector_,
     bigNatMulWord'#,
-    bigNatEncodeDouble'#,
-    bigNatLog2'#
+    bigNatEncodeDouble'#
   )
 where
 
@@ -155,7 +154,7 @@ bigNatSizeInBase4294967296# a
 
 -- | Logarithm for a 2^32 base
 bigNatLogBaseWord4294967296# :: BigNat# -> Word#
-bigNatLogBaseWord4294967296# bn# = let !(W# w#) = quot32 (W# (bigNatLog2'# bn#)) in w# -- bigNatLog2'# bn# `quotWord#` 32##
+bigNatLogBaseWord4294967296# bn# = let !(W# w#) = quot32 (W# (bigNatLog2# bn#)) in w# -- bigNatLog2'# bn# `quotWord#` 32##
 {-# INLINE bigNatLogBaseWord4294967296# #-}
 
 -- | Convert a BigNat into a list of non-zero Words (most-significant first) w/size supplied
@@ -330,10 +329,10 @@ bigNatAddWord'# (bigNatIsZero -> True) b = bigNatFromWord# b
 bigNatAddWord'# a b = bigNatAddWord# a b
 
 -- | Base 2 logarithm
-{-# INLINE bigNatLog2'# #-}
-bigNatLog2'# :: BigNat# -> Word#
-bigNatLog2'# (bigNatIsZero -> True) = 0##
-bigNatLog2'# a = bigNatLog2# a
+-- {-# INLINE bigNatLog2'# #-}
+-- bigNatLog2'# :: BigNat# -> Word#
+-- bigNatLog2'# (bigNatIsZero -> True) = 0##
+-- bigNatLog2'# a = bigNatLog2# a
 
 -- | Multiply a BigNat by a Word#
 {-# INLINE bigNatMulWord'# #-}

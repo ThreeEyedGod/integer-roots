@@ -32,10 +32,10 @@ module Math.NumberTheory.Roots.Squares.Internal_
   , isqrtB_
   ) where
 
-import Control.Parallel.Strategies (rpar, rseq, runEval, using, rdeepseq, parTuple2)
+import Control.Parallel.Strategies (rpar, rseq, runEval, using, parTuple2)
 import Data.Bits (finiteBitSize, unsafeShiftL, unsafeShiftR, (.&.), (.|.))
 
-import GHC.Exts (Int(..), Int#, isTrue#, int2Double#, sqrtDouble#, double2Int#, (<#))
+import GHC.Exts (Int(..), isTrue#)
 #ifdef MIN_VERSION_integer_gmp
 import GHC.Exts (uncheckedIShiftRA#, (*#), (-#))
 import GHC.Integer.GMP.Internals (Integer(..), shiftLInteger, shiftRInteger, sizeofBigNat#)
@@ -44,22 +44,21 @@ import GHC.Integer.Logarithms (integerLog2#)
 #define IP Jp#
 #define bigNatSize sizeofBigNat
 #else
-import GHC.Exts (uncheckedShiftRL#, word2Int#, minusWord#, timesWord#)
-import GHC.Num.BigNat (bigNatSize#, bigNatEncodeDouble#)
-import GHC.Num.Integer (Integer(..), integerLog2#, integerShiftR#, integerShiftL#)
+import GHC.Exts (uncheckedShiftRL#, word2Int#)
+import GHC.Num.Integer (Integer(..), integerLog2#)
 #endif
 
 -- \*********** BEGIN NEW IMPORTS
 
 import qualified Data.Vector.Unboxed as VU
-import GHC.Exts (Double (..), Double#, Int (..), Int64#, Int8#, Word (..), Word#, Word64#, and#, eqWord64#, fmaddDouble#, geWord#, int2Word#, int64ToWord64#, isTrue#, ltInt64#, ltInt8#, plusInt64#, plusInt8#, shiftL#, sqrtDouble#, subInt64#, subWord64#, timesInt64#, timesWord64#, uncheckedShiftRL#, word2Int#, word64ToInt64#, word64ToWord#, wordToWord64#, (+#), (+##), (-#), (/##), (>#), (>=#))
+import GHC.Exts (Double (..), Double#, Int (..), Int#, Int64#, Int8#, Word (..), Word#, Word64#, and#, eqWord64#, fmaddDouble#, geWord#, int2Word#, int64ToWord64#, isTrue#, ltInt64#, ltInt8#, plusInt64#, plusInt8#, shiftL#, sqrtDouble#, subInt64#, subWord64#, timesInt64#, timesWord64#, uncheckedShiftRL#, word2Int#, word64ToInt64#, word64ToWord#, wordToWord64#, (+#), (+##), (-#), (/##), (>#), (>=#))
 import GHC.Float.RealFracMethods (floorDoubleInt)
 import GHC.Natural (Natural (..), naturalToInteger)
-import GHC.Num.BigNat (BigNat#, bigNatAdd, bigNatAddWord#, bigNatFromWord#, bigNatFromWord64#, bigNatIndex#, bigNatLog2#, bigNatMulWord#, bigNatShiftL#, bigNatSub, bigNatSubUnsafe)
+import GHC.Num.BigNat (BigNat#, bigNatAdd, bigNatAddWord#, bigNatFromWord#, bigNatFromWord64#, bigNatIndex#, bigNatLog2#, bigNatShiftL#, bigNatSub, bigNatSubUnsafe)
 import Math.NumberTheory.Utils.ArthMtic_
 import Math.NumberTheory.Utils.FloatingX_
 import GHC.Num.Natural (naturalShiftR, naturalShiftL, naturalQuotRem, naturalLog2)
-import GHC.Num.Natural (Natural(..), naturalFromBigNat#)
+import GHC.Num.Natural (Natural(..))
 
 -- *********** END NEW IMPORTS
 
@@ -177,7 +176,7 @@ go itrGo wBEx@(W# w#) =
           else Itr cl# ycUpdated# remFinal# tCFx# -- tcfx is already scaled by 32. Do not use normalize here
     in itr_ -- \| Early termination of tcfx# if more than the 3rd digit or if digit is 0. Also dont bother to increment it, once => 3Int8#.
   where
-    Itr !cl# !yCAcc_ !tA !t# = itrGo -- using Idiom: Unpack large patterns using a where clause 
+    !(Itr !cl# !yCAcc_ !tA !t#) = itrGo -- using Idiom: Unpack large patterns using a where clause 
     yTildeFinalFx## :: (# Word64#, FloatingX# #) -> FloatingX#
     yTildeFinalFx## (# !w64#, !fx# #) = case fx# == zeroFx# of
       True -> if isTrue# (w64# `eqWord64#` 0#Word64) then zeroFx# else unsafeword64ToFloatingX## w64#
@@ -224,7 +223,7 @@ nxtDgtNatW64## !bn# !tcfx#
   | isTrue# (ln# `geWord#` threshW##) = computFxW64# (preComputFx## bn# ln# tcfx#) -- note the gtWord
   | otherwise = (# nxtDgtDoubleFxW64## (bigNatEncodeDouble'# bn# 0#) tcfx#, zeroFx# #) -- only ~8 cases land here in tests
   where
-    !ln# = bigNatLog2'# bn#
+    !ln# = bigNatLog2# bn#
     !(W# threshW##) = threshWMaxDouble -- if finiteBitSize (0 :: Word) == 64 then 8# else 14#
 {-# INLINE nxtDgtNatW64## #-}
 
@@ -318,14 +317,14 @@ karatsubaSqrtNat n
 parKaratsubaSqrt :: Integer -> (Integer, Integer)
 parKaratsubaSqrt n = runEval $ do
     v <- rpar (karatsubaSqrt n)
-    rseq v
+    _ <- rseq v
     pure v
 
 {-# INLINE parKaratsubaSqrtNat #-}
 parKaratsubaSqrtNat :: Natural -> (Natural, Natural)
 parKaratsubaSqrtNat n = runEval $ do
     v <- rpar (karatsubaSqrtNat n)
-    rseq v
+    _ <- rseq v
     pure v
 
 

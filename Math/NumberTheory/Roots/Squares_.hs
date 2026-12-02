@@ -26,7 +26,7 @@ module Math.NumberTheory.Roots.Squares_
 import Data.Bits (finiteBitSize, (.&.))
 import Data.Int (Int64)
 import Data.Word (Word64)
-import GHC.Exts (Ptr(..), Word(..), Word# )
+import GHC.Exts (Ptr(..), Word(..) )
 import Numeric.Natural (Natural)
 import GHC.Num.Natural (Natural(..))
 
