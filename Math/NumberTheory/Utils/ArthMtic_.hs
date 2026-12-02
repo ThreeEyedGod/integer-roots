@@ -47,7 +47,9 @@ module Math.NumberTheory.Utils.ArthMtic_
     quot2,
     bigNatToWordVec_,
     threshWMaxDouble,
-    bigNatToUnboxedVector_
+    bigNatToUnboxedVector_,
+    bigNatMulWord'#,
+    bigNatEncodeDouble'#
   )
 where
 
@@ -244,7 +246,7 @@ fromInt64 (I64# x#) = x#
 {-# INLINE upLiftDouble# #-}
 upLiftDouble# :: Double# -> Int# -> Double#
 upLiftDouble# d# 0# = d#
-upLiftDouble# d# ex# = case decodeDouble_Int64# d# of (# !m, !n# #) -> bigNatEncodeDouble# (bigNatFromWord64# (int64ToWord64# m)) (n# +# ex#) -- intEncodeDouble# (int64ToInt# m) (n# +# ex#)
+upLiftDouble# d# ex# = case decodeDouble_Int64# d# of (# !m, !n# #) -> bigNatEncodeDouble'# (bigNatFromWord64# (int64ToWord64# m)) (n# +# ex#) -- intEncodeDouble# (int64ToInt# m) (n# +# ex#)
 
 {-# INLINE split #-}
 split :: Double -> (Double, Int64)
@@ -305,9 +307,9 @@ bnToFxGtWord# !bn# !lgn# =
          in case bigNatShiftR# bn# shift# of
               -- l# -> case uncheckedShiftRL# l# 1# `minusWord#` 47## of
               --   h# -> let !shift# = (2## `timesWord#` h#) in case bigNatShiftR# bn# shift# of
-              !mbn# -> (# bigNatEncodeDouble# mbn# 0#, intToInt64# (word2Int# shift#) #)
+              !mbn# -> (# bigNatEncodeDouble'# mbn# 0#, intToInt64# (word2Int# shift#) #)
   where
-    !test# = bigNatEncodeDouble# bn# 0#
+    !test# = bigNatEncodeDouble'# bn# 0#
 
 checkFinite :: Double -> Bool
 checkFinite = not . isInfinite
@@ -332,16 +334,16 @@ threshWMaxDouble = let wordSize = finiteBitSize (0 :: Word) in let numW = if wor
 -- bigNatLog2'# (bigNatIsZero -> True) = 0##
 -- bigNatLog2'# a = bigNatLog2# a
 
--- -- | Multiply a BigNat by a Word#
--- {-# INLINE bigNatMulWord'# #-}
--- bigNatMulWord'# :: BigNat# -> Word# -> BigNat#
--- bigNatMulWord'# a 0## = bigNatZero# (# #)
--- bigNatMulWord'# a 1## = a
--- bigNatMulWord'# (bigNatIsZero -> True) _ = bigNatZero# (# #)
--- bigNatMulWord'# (bigNatIsOne -> True) w = bigNatFromWord# w
--- bigNatMulWord'# a@(bigNatSize# -> 1#) w = case timesWord2# (bigNatIndex# a 0#) w of
---   (# h, l #) -> bigNatFromWord2# h l
--- bigNatMulWord'# a w = bigNatMulWord# a w
+-- | Multiply a BigNat by a Word#
+{-# INLINE bigNatMulWord'# #-}
+bigNatMulWord'# :: BigNat# -> Word# -> BigNat#
+bigNatMulWord'# a 0## = bigNatZero# (# #)
+bigNatMulWord'# a 1## = a
+bigNatMulWord'# (bigNatIsZero -> True) _ = bigNatZero# (# #)
+bigNatMulWord'# (bigNatIsOne -> True) w = bigNatFromWord# w
+bigNatMulWord'# a@(bigNatSize# -> 1#) w = case timesWord2# (bigNatIndex# a 0#) w of
+  (# h, l #) -> bigNatFromWord2# h l
+bigNatMulWord'# a w = bigNatMulWord# a w
 
 -- {-# INLINE bigNatAdd' #-}
 
@@ -383,12 +385,12 @@ threshWMaxDouble = let wordSize = finiteBitSize (0 :: Word) in let numW = if wor
 --                                  -- see Note [ghc-bignum exceptions] in
 --                                  -- GHC.Num.Primitives
 
--- {-# INLINE bigNatEncodeDouble'# #-}
+{-# INLINE bigNatEncodeDouble'# #-}
 
--- -- | Encode (# BigNat mantissa, Int# exponent #) into a Double#
--- bigNatEncodeDouble'# :: BigNat# -> Int# -> Double#
--- bigNatEncodeDouble'# (bigNatIsZero -> True) _ = word2Double# 0## -- FIXME: isn't it NaN on 0# exponent?
--- bigNatEncodeDouble'# a e = bigNatEncodeDouble# a e
+-- | Encode (# BigNat mantissa, Int# exponent #) into a Double#
+bigNatEncodeDouble'# :: BigNat# -> Int# -> Double#
+bigNatEncodeDouble'# (bigNatIsZero -> True) _ = word2Double# 0## -- FIXME: isn't it NaN on 0# exponent?
+bigNatEncodeDouble'# a e = bigNatEncodeDouble# a e
 
 -- {-# INLINE bigNatEncodeDouble# #-}
 

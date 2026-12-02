@@ -205,13 +205,13 @@ go itrGo wBEx@(W# w#) =
               let !res# = sbtnd# `bigNatSubUnsafe` ta# -- since we know resTrial < 0 and this is safe
                 in let !adjyt = yTilde# `subWord64#` 1#Word64
                        !adjacc = ycScaledbn# `bigNatAddWord#` word64ToWord# adjyt
-                       !adjres = (adjacc `bigNatMulWord#` 2## `bigNatAddWord#` 1##) `bigNatSubUnsafe` res#
+                       !adjres = (adjacc `bigNatMulWord'#` 2## `bigNatAddWord#` 1##) `bigNatSubUnsafe` res#
                     in (# adjacc, adjres, adjyt, unsafeword64ToFloatingX## adjyt #) -- aligned fx# value to updated yTilde#
         in ytrdr
     {-# INLINE rmdrDgt #-}
 
     subtrahend# :: BigNat# -> Word64# -> BigNat#
-    subtrahend# !yScaled# !yTilde# = let !wyTilde# = word64ToWord# yTilde# in ((yScaled# `bigNatAdd` yScaled#) `bigNatAddWord#` wyTilde#) `bigNatMulWord#` wyTilde#
+    subtrahend# !yScaled# !yTilde# = let !wyTilde# = word64ToWord# yTilde# in ((yScaled# `bigNatAdd` yScaled#) `bigNatAddWord#` wyTilde#) `bigNatMulWord'#` wyTilde#
     {-# INLINE subtrahend# #-}
 
 
@@ -222,7 +222,7 @@ tniPNat !itr wBExsRest = NB (yaccbn (VU.foldl' go itr wBExsRest))
 nxtDgtNatW64## :: BigNat# -> FloatingX# -> (# Word64#, FloatingX# #)
 nxtDgtNatW64## !bn# !tcfx#
   | isTrue# (ln# `geWord#` threshW##) = computFxW64# (preComputFx## bn# ln# tcfx#) -- note the gtWord
-  | otherwise = (# nxtDgtDoubleFxW64## (bigNatEncodeDouble# bn# 0#) tcfx#, zeroFx# #) -- only ~8 cases land here in tests
+  | otherwise = (# nxtDgtDoubleFxW64## (bigNatEncodeDouble'# bn# 0#) tcfx#, zeroFx# #) -- only ~8 cases land here in tests
   where
     !ln# = bigNatLog2# bn#
     !(W# threshW##) = threshWMaxDouble -- if finiteBitSize (0 :: Word) == 64 then 8# else 14#
