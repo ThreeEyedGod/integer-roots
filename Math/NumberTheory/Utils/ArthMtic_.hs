@@ -90,7 +90,7 @@ import GHC.Exts
 import GHC.Float.RealFracMethods (floorDoubleInt)
 import GHC.Int (Int64 (I64#))
 import GHC.Internal.Bignum.Backend.Native (bignat_encode_double, bignat_sub)
-import GHC.Num.BigNat (BigNat#, bigNatAdd, bigNatAddWord#, bigNatFromWord#, bigNatFromWord2#, bigNatFromWord64#, bigNatIndex, bigNatIndex#, bigNatIsOne, bigNatIsZero, bigNatLog2#, bigNatMulWord#, bigNatShiftR#, bigNatSize#, bigNatSub, bigNatZero#)
+import GHC.Num.BigNat (BigNat#, bigNatAdd, bigNatEncodeDouble#, bigNatAddWord#, bigNatFromWord#, bigNatFromWord2#, bigNatFromWord64#, bigNatIndex, bigNatIndex#, bigNatIsOne, bigNatIsZero, bigNatLog2#, bigNatMulWord#, bigNatShiftR#, bigNatSize#, bigNatSub, bigNatZero#)
 import GHC.Word (Word32 (..), Word64 (..))
 import Numeric.QuoteQuot (quoteQuot)
 import GHC.Internal.Bignum.WordArray
@@ -392,13 +392,13 @@ bigNatEncodeDouble'# :: BigNat# -> Int# -> Double#
 bigNatEncodeDouble'# (bigNatIsZero -> True) _ = word2Double# 0## -- FIXME: isn't it NaN on 0# exponent?
 bigNatEncodeDouble'# a e = bigNatEncodeDouble# a e
 
-{-# INLINE bigNatEncodeDouble# #-}
+-- {-# INLINE bigNatEncodeDouble# #-}
 
--- | Encode (# BigNat mantissa, Int# exponent #) into a Double#
-bigNatEncodeDouble# :: BigNat# -> Int# -> Double#
-bigNatEncodeDouble# =
-  --  | bigNatIsZero a
-  --  = word2Double# 0## -- FIXME: isn't it NaN on 0# exponent?
+-- -- | Encode (# BigNat mantissa, Int# exponent #) into a Double#
+-- bigNatEncodeDouble# :: BigNat# -> Int# -> Double#
+-- bigNatEncodeDouble# =
+--   --  | bigNatIsZero a
+--   --  = word2Double# 0## -- FIXME: isn't it NaN on 0# exponent?
 
-  --  | True
-  inline bignat_encode_double
+--   --  | True
+--   inline bignat_encode_double
