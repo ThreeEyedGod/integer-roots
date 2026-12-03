@@ -54,7 +54,7 @@ module Math.NumberTheory.Utils.ArthMtic_
 where
 
 -- \*********** BEGIN NEW IMPORTS
-import Data.Bits (finiteBitSize, unsafeShiftL)
+import Data.Bits (finiteBitSize)
 import qualified Data.Vector.Unboxed as VU
 import GHC.Exts
   ( Double (..),
@@ -67,7 +67,6 @@ import GHC.Exts
     Word64#,
     decodeDouble_Int64#,
     eqInt64#,
-    inline,
     int2Word#,
     int64ToWord64#,
     intToInt64#,
@@ -89,19 +88,16 @@ import GHC.Exts
   )
 import GHC.Float.RealFracMethods (floorDoubleInt)
 import GHC.Int (Int64 (I64#))
-import GHC.Internal.Bignum.Backend.Native (bignat_encode_double, bignat_sub)
 import GHC.Num.BigNat (BigNat#, bigNatAdd, bigNatEncodeDouble#, bigNatAddWord#, bigNatFromWord#, bigNatFromWord2#, bigNatFromWord64#, bigNatIndex, bigNatIndex#, bigNatIsOne, bigNatIsZero, bigNatLog2#, bigNatMulWord#, bigNatShiftR#, bigNatSize#, bigNatSub, bigNatZero#)
 import GHC.Word (Word32 (..), Word64 (..))
 import Numeric.QuoteQuot (quoteQuot)
-import GHC.Internal.Bignum.WordArray
-import GHC.Internal.Bignum.Primitives
 
 
 -- ** For zero-copy view of a BigNat#'s Word# limbs as a Primitive Vector Word.
 import Data.Primitive.ByteArray (ByteArray(..))
 import qualified Data.Vector.Primitive as VP
 -- import qualified Data.Vector.Unboxed as VU
-import GHC.Exts (Int(..), Word(..), unsafeCoerce#, touch#)
+import GHC.Exts (unsafeCoerce#, touch#)
 -- import GHC.Num.BigNat (BigNat#, bigNatSize#)
 import GHC.ST (ST(..), runST)
 
