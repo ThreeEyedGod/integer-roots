@@ -6,3 +6,5 @@ dist
 dist-newstyle
 .ghc.environment*
 .tasty-rerun-log
+/ghc-*/
+/ghc-*.tar.xz

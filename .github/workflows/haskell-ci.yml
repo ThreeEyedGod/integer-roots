@@ -31,12 +31,10 @@ jobs:
     strategy:
       matrix:
         include:
-          - compiler: ghc-9.14.1
+          - compiler: ghc-9.14.2
             compilerKind: ghc
-            compilerVersion: 9.14.1.20261110
-            # setup-method: ghcup
-            # setup-method: ghcup-prerelease
-            setup-method: curl-prerelease
+            compilerVersion: 9.14.2
+            setup-method: curl
             allow-failure: false
           # - compiler: ghc-9.14.0.20251104
           #   compilerKind: ghc
@@ -152,14 +150,14 @@ jobs:
           HCKIND: ${{ matrix.compilerKind }}
           HCNAME: ${{ matrix.compiler }}
           HCVER: ${{ matrix.compilerVersion }}
-      - name: Install GHC (Curl prerelease)
-        if: matrix.setup-method == 'curl-prerelease'
+      - name: Install GHC (Curl)
+        if: matrix.setup-method == 'curl'
         run: |
-          curl -LO https://downloads.haskell.org/ghc/9.14.2-rc2/ghc-9.14.1.20261110-x86_64-deb10-linux.tar.xz
-          tar -xf ghc-9.14.1.20261110-x86_64-deb10-linux.tar.xz
-          EXTRACTED_DIR=$(tar -tf ghc-9.14.1.20261110-x86_64-deb10-linux.tar.xz | head -n 1 | cut -d/ -f1)
+          curl -LO https://downloads.haskell.org/~ghc/9.14.2/ghc-9.14.2-x86_64-deb12-linux.tar.xz
+          tar -xf ghc-9.14.2-x86_64-deb12-linux.tar.xz
+          EXTRACTED_DIR=$(tar -tf ghc-9.14.2-x86_64-deb12-linux.tar.xz | head -n 1 | cut -d/ -f1)
           cd "$EXTRACTED_DIR" || exit 1
-          INSTALL_PREFIX="$HOME/.local/ghc/9.14.1.20261110"
+          INSTALL_PREFIX="$HOME/.local/ghc/9.14.2"
           ./configure --prefix="$INSTALL_PREFIX"
           make install
           echo "$INSTALL_PREFIX/bin" >> "$GITHUB_PATH"
@@ -361,12 +359,10 @@ jobs:
     strategy:
       matrix:
         include:
-          - compiler: ghc-9.14.1
+          - compiler: ghc-9.14.2
             compilerKind: ghc
-            # compilerVersion: 9.14.1
-            compilerVersion: 9.14.1.20261110
-            # setup-method: ghcup-prerelease
-            setup-method: curl-prerelease
+            compilerVersion: 9.14.2
+            setup-method: curl
             allow-failure: false
           # - compiler: ghc-9.14.0.20251104
           #   compilerKind: ghc
@@ -482,14 +478,14 @@ jobs:
           HCKIND: ${{ matrix.compilerKind }}
           HCNAME: ${{ matrix.compiler }}
           HCVER: ${{ matrix.compilerVersion }}
-      - name: Install GHC (Curl prerelease)
-        if: matrix.setup-method == 'curl-prerelease'
+      - name: Install GHC (Curl)
+        if: matrix.setup-method == 'curl'
         run: |
-          curl -LO https://downloads.haskell.org/ghc/9.14.2-rc2/ghc-9.14.1.20261110-x86_64-deb10-linux.tar.xz
-          tar -xf ghc-9.14.1.20261110-x86_64-deb10-linux.tar.xz
-          EXTRACTED_DIR=$(tar -tf ghc-9.14.1.20261110-x86_64-deb10-linux.tar.xz | head -n 1 | cut -d/ -f1)
+          curl -LO https://downloads.haskell.org/~ghc/9.14.2/ghc-9.14.2-x86_64-deb12-linux.tar.xz
+          tar -xf ghc-9.14.2-x86_64-deb12-linux.tar.xz
+          EXTRACTED_DIR=$(tar -tf ghc-9.14.2-x86_64-deb12-linux.tar.xz | head -n 1 | cut -d/ -f1)
           cd "$EXTRACTED_DIR" || exit 1
-          INSTALL_PREFIX="$HOME/.local/ghc/9.14.1.20261110"
+          INSTALL_PREFIX="$HOME/.local/ghc/9.14.2"
           ./configure --prefix="$INSTALL_PREFIX"
           make install
           echo "$INSTALL_PREFIX/bin" >> "$GITHUB_PATH"
