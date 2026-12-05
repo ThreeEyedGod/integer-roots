@@ -144,10 +144,6 @@ jobs:
           echo "=== Kernel ==="
           uname -a
 
-          echo "=== Install sysstat ==="
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq sysstat
-
           echo "=== CPU steal time ==="
           mpstat 1 10
       - name: apt-get install
@@ -513,10 +509,6 @@ jobs:
 
           echo "=== Kernel ==="
           uname -a
-
-          echo "=== Install sysstat ==="
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq sysstat
 
           echo "=== CPU steal time ==="
           mpstat 1 10
