@@ -138,8 +138,8 @@ testIntegralProperty name f = testGroup name
   , QC.testProperty "quickcheck Boogol  Natural" ((f :: wrapper Natural -> bool) . getBoogol)
   , QC.testProperty "quickcheck BoogolZeight  Integer" ((f :: wrapper Integer -> bool) . getBoogolZeight)
   , QC.testProperty "quickcheck BoogolZeight  Natural" ((f :: wrapper Natural -> bool) . getBoogolZeight)
-  -- , QC.testProperty "quickcheck Giggol  Integer" ((f :: wrapper Integer -> bool) . getGiggol)
-  -- , QC.testProperty "quickcheck Giggol  Natural" ((f :: wrapper Natural -> bool) . getGiggol)
+  , QC.testProperty "quickcheck Giggol  Integer" ((f :: wrapper Integer -> bool) . getGiggol)
+  , QC.testProperty "quickcheck Giggol  Natural" ((f :: wrapper Natural -> bool) . getGiggol)
   -- , 
   --   QC.testProperty "quickcheck GiggolPlex  Integer" ((f :: wrapper Integer -> bool) . getGiggolPlex)
   -- , QC.testProperty "quickcheck GiggolPlex  Natural" ((f :: wrapper Natural -> bool) . getGiggolPlex)
@@ -230,8 +230,8 @@ testIntegral2Property name f = testGroup name
   , QC.testProperty "quickcheck Boogol  Natural Natural" ((f :: wrapper1 Natural -> wrapper2 Natural -> bool) . getBoogol)
   , QC.testProperty "quickcheck BoogolZeight  Natural Integer" ((f :: wrapper1 Natural -> wrapper2 Integer -> bool) . getBoogolZeight)
   , QC.testProperty "quickcheck BoogolZeight  Natural Natural" ((f :: wrapper1 Natural -> wrapper2 Natural -> bool) . getBoogolZeight)
-  -- , QC.testProperty "quickcheck Giggol  Natural Integer" ((f :: wrapper1 Natural -> wrapper2 Integer -> bool) . getGiggol)
-  -- , QC.testProperty "quickcheck Giggol  Natural Natural" ((f :: wrapper1 Natural -> wrapper2 Natural -> bool) . getGiggol)
+  , QC.testProperty "quickcheck Giggol  Natural Integer" ((f :: wrapper1 Natural -> wrapper2 Integer -> bool) . getGiggol)
+  , QC.testProperty "quickcheck Giggol  Natural Natural" ((f :: wrapper1 Natural -> wrapper2 Natural -> bool) . getGiggol)
   -- , 
   --   QC.testProperty "quickcheck GiggolPlex  Natural Integer" ((f :: wrapper1 Natural -> wrapper2 Integer -> bool) . getGiggolPlex)
   -- , QC.testProperty "quickcheck GiggolPlex  Natural Natural" ((f :: wrapper1 Natural -> wrapper2 Natural -> bool) . getGiggolPlex)
