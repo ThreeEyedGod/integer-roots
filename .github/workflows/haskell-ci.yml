@@ -144,9 +144,6 @@ jobs:
           echo "=== Kernel ==="
           uname -a
 
-          echo "=== Virtualisation ==="
-          systemd-detect-virt
-
           echo "=== Install sysstat ==="
           sudo apt-get update -qq
           sudo apt-get install -y -qq sysstat
@@ -516,9 +513,6 @@ jobs:
 
           echo "=== Kernel ==="
           uname -a
-
-          echo "=== Virtualisation ==="
-          systemd-detect-virt
 
           echo "=== Install sysstat ==="
           sudo apt-get update -qq
