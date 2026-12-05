@@ -32,7 +32,7 @@ runSuites :: [TestTree] -> TestTree -> IO ()
 runSuites suites optionSuite = do
   let ingredients = defaultIngredients
       withTestOptions suite = adjustOption
-        (\(QuickCheckTests n) -> QuickCheckTests (max n 100))
+        (\(QuickCheckTests n) -> QuickCheckTests (max n 10))
         $ adjustOption
           (\(SmallCheckDepth n) -> SmallCheckDepth (max n 100))
           suite

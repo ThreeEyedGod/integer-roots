@@ -143,9 +143,6 @@ jobs:
 
           echo "=== Kernel ==="
           uname -a
-
-          echo "=== CPU steal time ==="
-          mpstat 1 10
       - name: apt-get install
         run: |
           apt-get update
@@ -509,9 +506,6 @@ jobs:
 
           echo "=== Kernel ==="
           uname -a
-
-          echo "=== CPU steal time ==="
-          mpstat 1 10
       - name: apt-get install
         run: |
           apt-get update
