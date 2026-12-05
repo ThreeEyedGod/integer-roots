@@ -108,6 +108,51 @@ jobs:
           #   allow-failure: false
       fail-fast: false
     steps:
+      - name: Record hardware information
+        run: |
+          echo "=== CPU ==="
+          lscpu
+
+          echo "=== CPU model ==="
+          grep -m1 "model name" /proc/cpuinfo
+
+          echo "=== Memory ==="
+          free -h
+
+          echo "=== CPU count ==="
+          nproc
+
+          echo "=== Kernel ==="
+          uname -a
+      - name: Record hardware information
+        run: |
+          echo "=== CPU ==="
+          lscpu
+
+          echo "=== CPU topology ==="
+          lscpu -e
+
+          echo "=== CPU model and frequency ==="
+          grep -E 'model name|cpu MHz' /proc/cpuinfo | sort -u
+
+          echo "=== Memory ==="
+          free -h
+
+          echo "=== CPU count ==="
+          nproc
+
+          echo "=== Kernel ==="
+          uname -a
+
+          echo "=== Virtualisation ==="
+          systemd-detect-virt
+
+          echo "=== Install sysstat ==="
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq sysstat
+
+          echo "=== CPU steal time ==="
+          mpstat 1 10
       - name: apt-get install
         run: |
           apt-get update
@@ -436,6 +481,51 @@ jobs:
           #   allow-failure: false
       fail-fast: false
     steps:
+      - name: Record hardware information
+        run: |
+          echo "=== CPU ==="
+          lscpu
+
+          echo "=== CPU model ==="
+          grep -m1 "model name" /proc/cpuinfo
+
+          echo "=== Memory ==="
+          free -h
+
+          echo "=== CPU count ==="
+          nproc
+
+          echo "=== Kernel ==="
+          uname -a
+      - name: Record hardware information
+        run: |
+          echo "=== CPU ==="
+          lscpu
+
+          echo "=== CPU topology ==="
+          lscpu -e
+
+          echo "=== CPU model and frequency ==="
+          grep -E 'model name|cpu MHz' /proc/cpuinfo | sort -u
+
+          echo "=== Memory ==="
+          free -h
+
+          echo "=== CPU count ==="
+          nproc
+
+          echo "=== Kernel ==="
+          uname -a
+
+          echo "=== Virtualisation ==="
+          systemd-detect-virt
+
+          echo "=== Install sysstat ==="
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq sysstat
+
+          echo "=== CPU steal time ==="
+          mpstat 1 10
       - name: apt-get install
         run: |
           apt-get update
